@@ -3,6 +3,7 @@ const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const fs = require("fs");
 const { analyzeDocument } = require("../services/gemini");
+const Document = require("../models/Document");
 
 const router = express.Router();
 const upload = multer({ dest: "uploads/" });
@@ -16,12 +17,18 @@ router.post("/", upload.single("file"), async (req, res) => {
 
     const analysis = await analyzeDocument(extractedText);
 
-    fs.unlinkSync(filePath); // clean up uploaded file after processing
+    const savedDoc = await Document.create({
+      originalText: extractedText,
+      analysis,
+    });
+
+    fs.unlinkSync(filePath);
 
     res.json({
       success: true,
+      documentId: savedDoc._id,
       pages: pdfData.numpages,
-      analysis
+      analysis,
     });
   } catch (err) {
     console.error(err);

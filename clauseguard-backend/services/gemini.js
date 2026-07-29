@@ -44,5 +44,22 @@ Document text:
     throw new Error("AI response was not valid JSON");
   }
 }
+async function answerQuestion(documentText, question) {
+  const prompt = `
+You are answering questions about a legal document, based only on the document text provided below. Be concise, clear, and cite the relevant clause or section if possible. If the answer isn't in the document, say so honestly.
 
-module.exports = { analyzeDocument };
+Document text:
+"""${documentText.slice(0, 15000)}"""
+
+Question: ${question}
+`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-flash-latest",
+    contents: prompt,
+  });
+
+  return response.text;
+}
+
+module.exports = { analyzeDocument, answerQuestion };

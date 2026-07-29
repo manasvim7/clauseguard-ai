@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const uploadRoute = require("./routes/upload");
+const chatRoute = require("./routes/chat");
 
 const app = express();
 
@@ -16,6 +17,7 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.log("MongoDB error:", err));
 
 app.use("/api/upload", uploadRoute);
+app.use("/api/chat", chatRoute);
 
 app.get("/", (req, res) => {
   res.send("ClauseGuard AI backend is running");
